@@ -11,9 +11,12 @@ import { RedisThrottlerStorage } from './core/redis/redis-throttler.storage';
 import { RedisModule } from './core/redis/redis.module';
 import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { DestinationsModule } from './modules/destinations/destinations.module';
+import { EndpointsModule } from './modules/endpoints/endpoints.module';
 import { HealthModule } from './modules/health/health.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { ProjectsModule } from './modules/projects/projects.module';
+import { RoutesModule } from './modules/routes/routes.module';
 
 @Module({
   imports: [
@@ -55,6 +58,9 @@ import { ProjectsModule } from './modules/projects/projects.module';
     OrganizationsModule,
     ProjectsModule,
     ApiKeysModule,
+    EndpointsModule,
+    DestinationsModule,
+    RoutesModule,
   ],
 })
 export class AppModule {}
