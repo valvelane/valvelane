@@ -4,10 +4,19 @@ import { ConfigModule, ConfigType } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.validation';
+import { AuditModule } from './core/audit/audit.module';
+import { EmailModule } from './core/email/email.module';
 import { PrismaModule } from './core/prisma/prisma.module';
 import { RedisThrottlerStorage } from './core/redis/redis-throttler.storage';
 import { RedisModule } from './core/redis/redis.module';
+import { ApiKeysModule } from './modules/api-keys/api-keys.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { DestinationsModule } from './modules/destinations/destinations.module';
+import { EndpointsModule } from './modules/endpoints/endpoints.module';
 import { HealthModule } from './modules/health/health.module';
+import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { ProjectsModule } from './modules/projects/projects.module';
+import { RoutesModule } from './modules/routes/routes.module';
 
 @Module({
   imports: [
@@ -19,6 +28,8 @@ import { HealthModule } from './modules/health/health.module';
     }),
     PrismaModule,
     RedisModule,
+    EmailModule,
+    AuditModule,
     ThrottlerModule.forRootAsync({
       inject: [RedisThrottlerStorage],
       useFactory: (storage: RedisThrottlerStorage) => ({
@@ -43,6 +54,13 @@ import { HealthModule } from './modules/health/health.module';
       }),
     }),
     HealthModule,
+    AuthModule,
+    OrganizationsModule,
+    ProjectsModule,
+    ApiKeysModule,
+    EndpointsModule,
+    DestinationsModule,
+    RoutesModule,
   ],
 })
 export class AppModule {}
