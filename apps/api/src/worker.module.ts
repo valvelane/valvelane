@@ -5,6 +5,7 @@ import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './core/prisma/prisma.module';
 import { RedisModule } from './core/redis/redis.module';
+import { DeliveryModule } from './modules/delivery/delivery.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { RedisModule } from './core/redis/redis.module';
         },
       }),
     }),
+    DeliveryModule,
   ],
 })
 export class WorkerModule {}
