@@ -14,6 +14,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { DestinationsModule } from './modules/destinations/destinations.module';
 import { EndpointsModule } from './modules/endpoints/endpoints.module';
 import { HealthModule } from './modules/health/health.module';
+import { IngestModule } from './modules/ingest/ingest.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { RoutesModule } from './modules/routes/routes.module';
@@ -61,6 +62,7 @@ import { RoutesModule } from './modules/routes/routes.module';
     EndpointsModule,
     DestinationsModule,
     RoutesModule,
+    IngestModule,
   ],
 })
 export class AppModule {}
