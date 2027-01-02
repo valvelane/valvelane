@@ -1,6 +1,8 @@
+import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import { DeliveryStatus, DestinationStatus } from '@valvelane/shared';
+import { Queue } from 'bullmq';
 import { randomBytes } from 'crypto';
 import { QuotaExceededException } from '../../common/exceptions/domain.exceptions';
 import { encryptSecret } from '../../common/security/crypto.util';
@@ -9,6 +11,7 @@ import { appConfig } from '../../config/app.config';
 import { SANDBOX_LIMITS } from '../../config/sandbox.config';
 import { AuditService } from '../../core/audit/audit.service';
 import { PrismaService } from '../../core/prisma/prisma.service';
+import { WEBHOOK_DELIVERIES_QUEUE } from '../delivery/delivery.constants';
 import { CreateDestinationDto } from './dto/create-destination.dto';
 import { RotateDestinationSecretDto } from './dto/rotate-destination-secret.dto';
 import { UpdateDestinationDto } from './dto/update-destination.dto';
@@ -22,6 +25,8 @@ export class DestinationsService {
     private readonly auditService: AuditService,
     @Inject(appConfig.KEY)
     private readonly config: ConfigType<typeof appConfig>,
+    @InjectQueue(WEBHOOK_DELIVERIES_QUEUE)
+    private readonly deliveryQueue: Queue,
   ) {}
 
   async list(projectId: string) {
@@ -239,8 +244,8 @@ export class DestinationsService {
       throw new NotFoundException('Destination not found');
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      const updated = await tx.destination.update({
+    const { updated, pausedDeliveries } = await this.prisma.$transaction(async (tx) => {
+      const dest = await tx.destination.update({
         where: { id: destinationId },
         data: {
           status: DestinationStatus.ACTIVE,
@@ -249,17 +254,24 @@ export class DestinationsService {
         select: { id: true, status: true, consecutiveFailures: true, updatedAt: true },
       });
 
-      await tx.delivery.updateMany({
+      const paused = await tx.delivery.findMany({
         where: {
           destinationId,
           status: DeliveryStatus.PAUSED,
         },
-        data: {
-          status: DeliveryStatus.PENDING,
-          enqueuedAt: null,
-          nextRetryAt: new Date(),
-        },
+        select: { id: true, maxAttempts: true, attemptCount: true },
       });
+
+      if (paused.length > 0) {
+        await tx.delivery.updateMany({
+          where: { id: { in: paused.map((item) => item.id) } },
+          data: {
+            status: DeliveryStatus.PENDING,
+            enqueuedAt: null,
+            nextRetryAt: new Date(),
+          },
+        });
+      }
 
       await this.auditService.record(
         {
@@ -272,8 +284,35 @@ export class DestinationsService {
         tx,
       );
 
-      return updated;
+      return { updated: dest, pausedDeliveries: paused };
     });
+
+    if (pausedDeliveries.length > 0) {
+      const now = Date.now();
+      await this.deliveryQueue
+        .addBulk(
+          pausedDeliveries.map((delivery) => ({
+            name: 'deliver',
+            data: { deliveryId: delivery.id },
+            opts: {
+              jobId: `${delivery.id}:resume:${delivery.attemptCount}:${now}`,
+              attempts: delivery.maxAttempts,
+              backoff: { type: 'exponential', delay: 5000 },
+              removeOnComplete: 1000,
+              removeOnFail: 1000,
+            },
+          })),
+        )
+        .then(() =>
+          this.prisma.delivery.updateMany({
+            where: { id: { in: pausedDeliveries.map((item) => item.id) } },
+            data: { enqueuedAt: new Date() },
+          }),
+        )
+        .catch(() => {});
+    }
+
+    return updated;
   }
 
   async rotateSecret(
