@@ -1,5 +1,15 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  scrypt,
+  timingSafeEqual,
+} from 'crypto';
+import { promisify } from 'util';
 
+const scryptAsync = promisify(scrypt);
 const AES_ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 12;
 
@@ -36,6 +46,26 @@ export function decryptSecret(payload: string, encryptionKey: string): string {
 
 export function hashToken(token: string): string {
   return createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16).toString('hex');
+  const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `scrypt:${salt}:${derived.toString('hex')}`;
+}
+
+export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
+  const parts = storedHash.split(':');
+  if (parts.length !== 3 || parts[0] !== 'scrypt') {
+    return false;
+  }
+  const [, salt, hashHex] = parts;
+  const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+  const expected = Buffer.from(hashHex, 'hex');
+  if (derived.length !== expected.length) {
+    return false;
+  }
+  return timingSafeEqual(derived, expected);
 }
 
 export function computeHmacHex(

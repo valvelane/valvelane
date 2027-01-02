@@ -4,9 +4,11 @@ import { ConfigModule, ConfigType } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.validation';
+import { EmailModule } from './core/email/email.module';
 import { PrismaModule } from './core/prisma/prisma.module';
 import { RedisThrottlerStorage } from './core/redis/redis-throttler.storage';
 import { RedisModule } from './core/redis/redis.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
@@ -19,6 +21,7 @@ import { HealthModule } from './modules/health/health.module';
     }),
     PrismaModule,
     RedisModule,
+    EmailModule,
     ThrottlerModule.forRootAsync({
       inject: [RedisThrottlerStorage],
       useFactory: (storage: RedisThrottlerStorage) => ({
@@ -43,6 +46,7 @@ import { HealthModule } from './modules/health/health.module';
       }),
     }),
     HealthModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

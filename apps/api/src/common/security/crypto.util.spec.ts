@@ -2,8 +2,10 @@ import {
   computeHmacHex,
   decryptSecret,
   encryptSecret,
+  hashPassword,
   hashToken,
   verifyHmacHex,
+  verifyPassword,
 } from './crypto.util';
 
 describe('crypto.util', () => {
@@ -43,5 +45,13 @@ describe('crypto.util', () => {
     expect(verifyHmacHex('sha512', secret, payload, signature)).toBe(true);
     expect(verifyHmacHex('sha512', secret, payload, 'deadbeef')).toBe(false);
     expect(verifyHmacHex('sha512', 'wrong_secret', payload, signature)).toBe(false);
+  });
+
+  it('hashes and verifies passwords with scrypt', async () => {
+    const hash = await hashPassword('StrongPass123!');
+
+    expect(hash.startsWith('scrypt:')).toBe(true);
+    expect(await verifyPassword('StrongPass123!', hash)).toBe(true);
+    expect(await verifyPassword('WrongPass123!', hash)).toBe(false);
   });
 });

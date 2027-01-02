@@ -1,3 +1,4 @@
+import fastifyCookie from '@fastify/cookie';
 import { RequestMethod, ValidationPipe } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -16,6 +17,8 @@ async function bootstrap(): Promise<void> {
   );
 
   const config = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
+
+  await app.register(fastifyCookie);
 
   app.setGlobalPrefix('api/v1', {
     exclude: [

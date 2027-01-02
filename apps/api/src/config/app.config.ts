@@ -25,4 +25,17 @@ export const appConfig = registerAs('app', () => ({
     circuitBreakerThreshold: Number(process.env.CIRCUIT_BREAKER_THRESHOLD ?? 10),
     requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION === 'true',
   },
+  email: {
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT ?? 587),
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.EMAIL_FROM ?? 'noreply@valvelane.local',
+  },
+  oauth: {
+    googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+    githubClientId: process.env.GITHUB_CLIENT_ID || '',
+    githubClientSecret: process.env.GITHUB_CLIENT_SECRET || '',
+  },
 }));
