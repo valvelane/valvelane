@@ -10,9 +10,12 @@ import { PrismaModule } from './core/prisma/prisma.module';
 import { RedisThrottlerStorage } from './core/redis/redis-throttler.storage';
 import { RedisModule } from './core/redis/redis.module';
 import { ApiKeysModule } from './modules/api-keys/api-keys.module';
+import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { DeliveriesModule } from './modules/deliveries/deliveries.module';
 import { DestinationsModule } from './modules/destinations/destinations.module';
 import { EndpointsModule } from './modules/endpoints/endpoints.module';
+import { EventsModule } from './modules/events/events.module';
 import { HealthModule } from './modules/health/health.module';
 import { IngestModule } from './modules/ingest/ingest.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
@@ -63,6 +66,9 @@ import { RoutesModule } from './modules/routes/routes.module';
     DestinationsModule,
     RoutesModule,
     IngestModule,
+    EventsModule,
+    DeliveriesModule,
+    AuditLogsModule,
   ],
 })
 export class AppModule {}
