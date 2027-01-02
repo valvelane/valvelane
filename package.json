@@ -21,7 +21,10 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml,yaml}\""
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml,yaml}\"",
+    "db:migrate": "pnpm --filter @valvelane/api db:migrate",
+    "db:seed": "pnpm --filter @valvelane/api db:seed",
+    "db:studio": "pnpm --filter @valvelane/api db:studio"
   },
   "devDependencies": {
     "prettier": "^3.4.2",
